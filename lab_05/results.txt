@@ -1,0 +1,71 @@
+SET
+CREATE TABLE
+ALTER TABLE
+UPDATE 24000
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+SET
+SET
+1. COMMIT: две позиции созданы, остатки списаны
+BEGIN
+COMMIT
+  id   | status  | product_id | ordered | before_commit | after_commit
+-------+---------+------------+---------+---------------+--------------
+ 16001 | pending |          1 |       2 |            11 |            9
+ 16001 | pending |          2 |       1 |            12 |           11
+(2 rows)
+
+2. Ошибка на второй позиции и ROLLBACK
+BEGIN
+psql:lab_05/demo.sql:23: ERROR:  Недостаточно товара 2 для количества 999999
+CONTEXT:  PL/pgSQL function place_order(bigint,bigint[],integer[]) line 39 at RAISE
+ROLLBACK
+ sqlstate | orders_before | orders_after | items_before | items_after | stock_before | stock_after
+----------+---------------+--------------+--------------+-------------+--------------+-------------
+ P0001    |         16001 |        16001 |        32002 |       32002 |           20 |          20
+(1 row)
+
+3. Сводная выручка продавца №1 за январь
+ january_revenue
+-----------------
+     47848740.00
+(1 row)
+
+4. Аудит записывает изменение цены, повтор той же цены пропускается
+BEGIN
+UPDATE 1
+UPDATE 1
+ product_id | old_price | new_price
+------------+-----------+-----------
+          1 |   9150.00 |   9250.00
+(1 row)
+
+ROLLBACK
+5. Средний рейтинг после вставки, изменения и удаления отзыва
+BEGIN
+DELETE 0
+INSERT 0 1
+ operation | rating_count | rating
+-----------+--------------+--------
+ INSERT    |            1 |   5.00
+(1 row)
+
+UPDATE 1
+ operation | rating_count | rating
+-----------+--------------+--------
+ UPDATE    |            1 |   2.00
+(1 row)
+
+DELETE 1
+ operation | rating_count | rating | restored
+-----------+--------------+--------+----------
+ DELETE    |            0 |        | t
+(1 row)
+
+ROLLBACK

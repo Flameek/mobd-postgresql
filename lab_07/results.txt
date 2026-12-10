@@ -1,0 +1,139 @@
+BEGIN
+psql:lab_07/schema.sql:3: NOTICE:  drop cascades to 20 other objects
+DETAIL:  drop cascades to table buyers
+drop cascades to table sellers
+drop cascades to table categories
+drop cascades to table products
+drop cascades to table inventory
+drop cascades to table orders
+drop cascades to table order_items
+drop cascades to table payments
+drop cascades to table shipments
+drop cascades to table reviews
+drop cascades to function check_order_has_items()
+drop cascades to view category_catalog
+drop cascades to view paid_sales
+drop cascades to view seller_revenue
+drop cascades to table price_audit
+drop cascades to function audit_product_price()
+drop cascades to function update_product_rating()
+drop cascades to function reset_product_ratings()
+drop cascades to function place_order(bigint,bigint[],integer[])
+drop cascades to function seller_period_revenue(bigint,timestamp with time zone,timestamp with time zone)
+DROP SCHEMA
+CREATE SCHEMA
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+SET
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+SET
+CREATE TABLE
+ALTER TABLE
+UPDATE 0
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+SET
+ALTER TABLE
+SET
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMIT
+SET
+SET
+BEGIN
+psql:lab_02/seed.sql:6: NOTICE:  truncate cascades to table "price_audit"
+TRUNCATE TABLE
+INSERT 0 1500
+INSERT 0 48
+INSERT 0 3
+INSERT 0 7
+INSERT 0 24000
+INSERT 0 16000
+INSERT 0 32000
+INSERT 0 24000
+INSERT 0 12468
+INSERT 0 9351
+INSERT 0 6236
+COMMIT
+ANALYZE
+SET
+UPDATE 24000
+ANALYZE
+ANALYZE
+SET
+BEGIN
+DO
+ROLLBACK
+             результат
+-----------------------------------
+ Все проверки целостности пройдены
+(1 row)
+
+SET
+SET
+1. Сводка площадки по статусам заказов
+  status   | orders | lines |  order_value
+-----------+--------+-------+---------------
+ cancelled |   1454 |  2908 |  172320175.00
+ paid      |  12468 | 24936 | 1480579165.00
+ pending   |   2078 |  4156 |  245901870.00
+(3 rows)
+
+2. Лидеры по выручке в каждой категории каталога
+         category          |   seller    | place |   revenue
+---------------------------+-------------+-------+-------------
+ Смартфоны                 | Продавец 35 |     1 | 19759725.00
+ Смартфоны                 | Продавец 9  |     2 | 19293975.00
+ Наушники                  | Продавец 44 |     1 | 20898685.00
+ Наушники                  | Продавец 31 |     2 | 19974830.00
+ Учебники                  | Продавец 40 |     1 | 20941750.00
+ Учебники                  | Продавец 18 |     2 | 20872805.00
+ Художественная литература | Продавец 14 |     1 | 20048740.00
+ Художественная литература | Продавец 5  |     2 | 19642920.00
+ Куртки                    | Продавец 22 |     1 | 19785965.00
+ Куртки                    | Продавец 9  |     2 | 19594485.00
+ Футболки                  | Продавец 44 |     1 | 21504355.00
+ Футболки                  | Продавец 9  |     2 | 20827880.00
+ Смартфоны с NFC           | Продавец 14 |     1 | 20094615.00
+ Смартфоны с NFC           | Продавец 40 |     2 | 19709005.00
+(14 rows)
+
+3. Лимитированные товары, участвовавшие хотя бы в одной оплаченной продаже
+  id   |       title        | rating | limited
+-------+--------------------+--------+---------
+  1994 | Футболка №1994     |   5.00 | true
+  2991 | Наушники №2991     |        | true
+  4985 | Смартфон №4985     |   4.00 | true
+  6979 | Смартфон NFC №6979 |        | true
+  7976 | Учебник №7976      |        | true
+  8973 | Футболка №8973     |   4.00 | true
+ 11964 | Смартфон №11964    |   3.00 | true
+ 12961 | Роман №12961       |        | true
+(8 rows)
+
+4. Сверка целостности и выручки
+ empty_orders | negative_stock | payments_match | ratings_match
+--------------+----------------+----------------+---------------
+            0 |              0 | t              | t
+(1 row)
