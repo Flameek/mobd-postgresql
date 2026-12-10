@@ -20,6 +20,8 @@
 | 6 | JSONB, индексы и оптимизация | [Отчёт DOCX](lab_06/report.docx) · [Индексы](lab_06/indexes.sql) · [Эксперимент](lab_06/benchmark.sql) · [Полные планы](lab_06/results.txt) |
 | 7 | Итоговый проект маркетплейса | [Отчёт DOCX](lab_07/report.docx) · [Итоговый DDL](lab_07/schema.sql) · [Аналитика](lab_07/analytics.sql) · [Проверки](lab_07/verify.sql) · [Вывод](lab_07/results.txt) |
 
+[Контрольные вопросы и ответы к каждой лабораторной](README-questions.md)
+
 ## Что показать на защите
 
 ### 1. Схема и ограничения
