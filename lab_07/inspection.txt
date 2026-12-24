@@ -1,0 +1,32 @@
+SET
+1. Версия PostgreSQL и объекты итоговой схемы
+ server_version
+----------------
+ 18.7
+(1 row)
+
+ object_type | object_count |                  view_names
+-------------+--------------+----------------------------------------------
+ table       |           11 |
+ view        |            3 | category_catalog, paid_sales, seller_revenue
+(2 rows)
+
+2. Согласованность оплаты по каждому заказу
+ paid_orders | payments | mismatches |  paid_amount
+-------------+----------+------------+---------------
+       12468 |    12468 |          0 | 1480579165.00
+(1 row)
+
+3. Сверка рейтингов и остатков
+ products | stock_errors | rated_products | cached_reviews | rating_errors
+----------+--------------+----------------+----------------+---------------
+    24000 |            0 |           6236 |           6236 |             0
+(1 row)
+
+4. Индексы аналитических запросов
+          indexname          | method
+-----------------------------+--------
+ orders_buyer_date_idx       | btree
+ products_attributes_idx     | gin
+ products_category_price_idx | btree
+(3 rows)
