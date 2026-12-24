@@ -25,7 +25,7 @@ ORDER BY id LIMIT 8;
 
 \echo 4. Поиск начала названия через ILIKE
 SELECT id, title FROM products
-WHERE title ILIKE 'смартфон nfc%'
+WHERE title COLLATE "und-x-icu" ILIKE 'смартфон nfc%'
 ORDER BY id LIMIT 8;
 
 \echo 5. Отзывы с отсутствующим текстом через IS NULL

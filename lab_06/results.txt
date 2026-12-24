@@ -16,9 +16,15 @@ SET
  42 | Смартфон NFC №42 | 128          | true
 (6 rows)
 
-psql:lab_06/benchmark.sql:8: NOTICE:  index "products_category_price_idx" does not exist, skipping
-psql:lab_06/benchmark.sql:8: NOTICE:  index "orders_buyer_date_idx" does not exist, skipping
-psql:lab_06/benchmark.sql:8: NOTICE:  index "products_attributes_idx" does not exist, skipping
+1b. Наличие ключа и его булево значение — разные условия
+ key_present | value_true | value_false
+-------------+------------+-------------
+        6857 |       3428 |        3429
+(1 row)
+
+psql:lab_06/benchmark.sql:14: NOTICE:  index "products_category_price_idx" does not exist, skipping
+psql:lab_06/benchmark.sql:14: NOTICE:  index "orders_buyer_date_idx" does not exist, skipping
+psql:lab_06/benchmark.sql:14: NOTICE:  index "products_attributes_idx" does not exist, skipping
 DROP INDEX
 ANALYZE
 ANALYZE
@@ -26,90 +32,90 @@ ANALYZE
 A. Фильтр по категории и цене с сортировкой
                                                    QUERY PLAN
 -----------------------------------------------------------------------------------------------------------------
- Sort  (cost=1627.32..1627.36 rows=16 width=38) (actual time=2.934..2.935 rows=19.00 loops=1)
+ Sort  (cost=1627.32..1627.36 rows=16 width=38) (actual time=4.145..4.146 rows=19.00 loops=1)
    Sort Key: price DESC, id
    Sort Method: quicksort  Memory: 26kB
    Buffers: shared hit=1207
-   ->  Seq Scan on products  (cost=0.00..1627.00 rows=16 width=38) (actual time=0.869..2.923 rows=19.00 loops=1)
+   ->  Seq Scan on products  (cost=0.00..1627.00 rows=16 width=38) (actual time=0.579..4.127 rows=19.00 loops=1)
          Filter: ((price >= '1000'::numeric) AND (price <= '1200'::numeric) AND (category_id = 6))
          Rows Removed by Filter: 23981
          Buffers: shared hit=1207
  Planning:
-   Buffers: shared hit=12
- Planning Time: 0.084 ms
- Execution Time: 2.943 ms
+   Buffers: shared hit=16
+ Planning Time: 0.139 ms
+ Execution Time: 4.158 ms
 (12 rows)
 
 B. История заказов покупателя за период
                                                                                    QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Sort  (cost=519.21..519.24 rows=11 width=21) (actual time=0.732..0.733 rows=11.00 loops=1)
+ Sort  (cost=519.21..519.24 rows=11 width=21) (actual time=1.445..1.446 rows=11.00 loops=1)
    Sort Key: created_at DESC
    Sort Method: quicksort  Memory: 25kB
    Buffers: shared hit=239
-   ->  Seq Scan on orders  (cost=0.00..519.02 rows=11 width=21) (actual time=0.056..0.728 rows=11.00 loops=1)
+   ->  Seq Scan on orders  (cost=0.00..519.02 rows=11 width=21) (actual time=0.120..1.437 rows=11.00 loops=1)
          Filter: ((created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone) AND (buyer_id = 37))
          Rows Removed by Filter: 15990
          Buffers: shared hit=239
  Planning:
-   Buffers: shared hit=17
- Planning Time: 0.051 ms
- Execution Time: 0.737 ms
+   Buffers: shared hit=19
+ Planning Time: 0.125 ms
+ Execution Time: 1.459 ms
 (12 rows)
 
 C. Поиск редкой характеристики через JSONB @>
                                                 QUERY PLAN
 ----------------------------------------------------------------------------------------------------------
- Seq Scan on products  (cost=0.00..1507.00 rows=1 width=32) (actual time=0.334..3.048 rows=24.00 loops=1)
+ Seq Scan on products  (cost=0.00..1507.00 rows=1 width=32) (actual time=0.878..7.260 rows=24.00 loops=1)
    Filter: (attributes @> '{"limited_edition": true}'::jsonb)
    Rows Removed by Filter: 23976
    Buffers: shared hit=1207
  Planning:
-   Buffers: shared hit=3
- Planning Time: 0.035 ms
- Execution Time: 3.054 ms
+   Buffers: shared hit=5
+ Planning Time: 0.141 ms
+ Execution Time: 7.272 ms
 (8 rows)
 
 2. Измерение до индексов
 A. Фильтр по категории и цене с сортировкой
                                                    QUERY PLAN
 -----------------------------------------------------------------------------------------------------------------
- Sort  (cost=1627.32..1627.36 rows=16 width=38) (actual time=2.396..2.397 rows=19.00 loops=1)
+ Sort  (cost=1627.32..1627.36 rows=16 width=38) (actual time=4.055..4.056 rows=19.00 loops=1)
    Sort Key: price DESC, id
    Sort Method: quicksort  Memory: 26kB
    Buffers: shared hit=1207
-   ->  Seq Scan on products  (cost=0.00..1627.00 rows=16 width=38) (actual time=0.390..2.387 rows=19.00 loops=1)
+   ->  Seq Scan on products  (cost=0.00..1627.00 rows=16 width=38) (actual time=0.883..4.037 rows=19.00 loops=1)
          Filter: ((price >= '1000'::numeric) AND (price <= '1200'::numeric) AND (category_id = 6))
          Rows Removed by Filter: 23981
          Buffers: shared hit=1207
- Planning Time: 0.051 ms
- Execution Time: 2.403 ms
+ Planning Time: 0.224 ms
+ Execution Time: 4.069 ms
 (10 rows)
 
 B. История заказов покупателя за период
                                                                                    QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Sort  (cost=519.21..519.24 rows=11 width=21) (actual time=0.752..0.753 rows=11.00 loops=1)
+ Sort  (cost=519.21..519.24 rows=11 width=21) (actual time=1.113..1.113 rows=11.00 loops=1)
    Sort Key: created_at DESC
    Sort Method: quicksort  Memory: 25kB
    Buffers: shared hit=239
-   ->  Seq Scan on orders  (cost=0.00..519.02 rows=11 width=21) (actual time=0.053..0.749 rows=11.00 loops=1)
+   ->  Seq Scan on orders  (cost=0.00..519.02 rows=11 width=21) (actual time=0.088..1.106 rows=11.00 loops=1)
          Filter: ((created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone) AND (buyer_id = 37))
          Rows Removed by Filter: 15990
          Buffers: shared hit=239
- Planning Time: 0.026 ms
- Execution Time: 0.757 ms
+ Planning Time: 0.065 ms
+ Execution Time: 1.123 ms
 (10 rows)
 
 C. Поиск редкой характеристики через JSONB @>
                                                 QUERY PLAN
 ----------------------------------------------------------------------------------------------------------
- Seq Scan on products  (cost=0.00..1507.00 rows=1 width=32) (actual time=0.335..2.472 rows=24.00 loops=1)
+ Seq Scan on products  (cost=0.00..1507.00 rows=1 width=32) (actual time=0.454..3.752 rows=24.00 loops=1)
    Filter: (attributes @> '{"limited_edition": true}'::jsonb)
    Rows Removed by Filter: 23976
    Buffers: shared hit=1207
- Planning Time: 0.024 ms
- Execution Time: 2.476 ms
+ Planning Time: 0.046 ms
+ Execution Time: 3.757 ms
 (6 rows)
 
 SET
@@ -120,49 +126,105 @@ CREATE INDEX
 A. Фильтр по категории и цене с сортировкой
                                                                   QUERY PLAN
 -----------------------------------------------------------------------------------------------------------------------------------------------
- Sort  (cost=63.57..63.61 rows=16 width=38) (actual time=0.043..0.044 rows=19.00 loops=1)
+ Sort  (cost=63.57..63.61 rows=16 width=38) (actual time=0.076..0.077 rows=19.00 loops=1)
    Sort Key: price DESC, id
    Sort Method: quicksort  Memory: 26kB
    Buffers: shared hit=19 read=2
-   ->  Bitmap Heap Scan on products  (cost=4.49..63.25 rows=16 width=38) (actual time=0.024..0.035 rows=19.00 loops=1)
+   ->  Bitmap Heap Scan on products  (cost=4.49..63.25 rows=16 width=38) (actual time=0.045..0.060 rows=19.00 loops=1)
          Recheck Cond: ((category_id = 6) AND (price >= '1000'::numeric) AND (price <= '1200'::numeric))
          Heap Blocks: exact=19
          Buffers: shared hit=19 read=2
-         ->  Bitmap Index Scan on products_category_price_idx  (cost=0.00..4.49 rows=16 width=0) (actual time=0.017..0.017 rows=19.00 loops=1)
+         ->  Bitmap Index Scan on products_category_price_idx  (cost=0.00..4.49 rows=16 width=0) (actual time=0.035..0.035 rows=19.00 loops=1)
                Index Cond: ((category_id = 6) AND (price >= '1000'::numeric) AND (price <= '1200'::numeric))
                Index Searches: 1
                Buffers: shared read=2
  Planning:
    Buffers: shared hit=33 read=1
- Planning Time: 0.131 ms
- Execution Time: 0.054 ms
+ Planning Time: 1.350 ms
+ Execution Time: 0.090 ms
 (16 rows)
 
 B. История заказов покупателя за период
                                                                                         QUERY PLAN
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Sort  (cost=41.73..41.76 rows=11 width=21) (actual time=0.028..0.029 rows=11.00 loops=1)
+ Sort  (cost=41.73..41.76 rows=11 width=21) (actual time=0.056..0.057 rows=11.00 loops=1)
    Sort Key: created_at DESC
    Sort Method: quicksort  Memory: 25kB
    Buffers: shared hit=11 read=2
-   ->  Bitmap Heap Scan on orders  (cost=4.43..41.54 rows=11 width=21) (actual time=0.018..0.025 rows=11.00 loops=1)
+   ->  Bitmap Heap Scan on orders  (cost=4.43..41.54 rows=11 width=21) (actual time=0.043..0.052 rows=11.00 loops=1)
          Recheck Cond: ((buyer_id = 37) AND (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
          Heap Blocks: exact=11
          Buffers: shared hit=11 read=2
-         ->  Bitmap Index Scan on orders_buyer_date_idx  (cost=0.00..4.42 rows=11 width=0) (actual time=0.014..0.014 rows=11.00 loops=1)
+         ->  Bitmap Index Scan on orders_buyer_date_idx  (cost=0.00..4.42 rows=11 width=0) (actual time=0.034..0.034 rows=11.00 loops=1)
                Index Cond: ((buyer_id = 37) AND (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
                Index Searches: 1
                Buffers: shared read=2
  Planning:
    Buffers: shared hit=19 read=1
- Planning Time: 0.067 ms
- Execution Time: 0.035 ms
+ Planning Time: 1.007 ms
+ Execution Time: 0.068 ms
 (16 rows)
 
 C. Поиск редкой характеристики через JSONB @>
                                                              QUERY PLAN
 ------------------------------------------------------------------------------------------------------------------------------------
- Bitmap Heap Scan on products  (cost=8.55..12.56 rows=1 width=32) (actual time=0.011..0.027 rows=24.00 loops=1)
+ Bitmap Heap Scan on products  (cost=8.55..12.56 rows=1 width=32) (actual time=0.033..0.064 rows=24.00 loops=1)
+   Recheck Cond: (attributes @> '{"limited_edition": true}'::jsonb)
+   Heap Blocks: exact=24
+   Buffers: shared hit=27
+   ->  Bitmap Index Scan on products_attributes_idx  (cost=0.00..8.55 rows=1 width=0) (actual time=0.019..0.019 rows=24.00 loops=1)
+         Index Cond: (attributes @> '{"limited_edition": true}'::jsonb)
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=7
+ Planning Time: 0.147 ms
+ Execution Time: 0.076 ms
+(12 rows)
+
+3. Измерение после индексов
+A. Фильтр по категории и цене с сортировкой
+                                                                  QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=63.57..63.61 rows=16 width=38) (actual time=0.047..0.048 rows=19.00 loops=1)
+   Sort Key: price DESC, id
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=21
+   ->  Bitmap Heap Scan on products  (cost=4.49..63.25 rows=16 width=38) (actual time=0.019..0.037 rows=19.00 loops=1)
+         Recheck Cond: ((category_id = 6) AND (price >= '1000'::numeric) AND (price <= '1200'::numeric))
+         Heap Blocks: exact=19
+         Buffers: shared hit=21
+         ->  Bitmap Index Scan on products_category_price_idx  (cost=0.00..4.49 rows=16 width=0) (actual time=0.009..0.009 rows=19.00 loops=1)
+               Index Cond: ((category_id = 6) AND (price >= '1000'::numeric) AND (price <= '1200'::numeric))
+               Index Searches: 1
+               Buffers: shared hit=2
+ Planning Time: 0.093 ms
+ Execution Time: 0.059 ms
+(14 rows)
+
+B. История заказов покупателя за период
+                                                                                        QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=41.73..41.76 rows=11 width=21) (actual time=0.029..0.030 rows=11.00 loops=1)
+   Sort Key: created_at DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=13
+   ->  Bitmap Heap Scan on orders  (cost=4.43..41.54 rows=11 width=21) (actual time=0.016..0.025 rows=11.00 loops=1)
+         Recheck Cond: ((buyer_id = 37) AND (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
+         Heap Blocks: exact=11
+         Buffers: shared hit=13
+         ->  Bitmap Index Scan on orders_buyer_date_idx  (cost=0.00..4.42 rows=11 width=0) (actual time=0.007..0.008 rows=11.00 loops=1)
+               Index Cond: ((buyer_id = 37) AND (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
+               Index Searches: 1
+               Buffers: shared hit=2
+ Planning Time: 0.049 ms
+ Execution Time: 0.039 ms
+(14 rows)
+
+C. Поиск редкой характеристики через JSONB @>
+                                                             QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on products  (cost=8.55..12.56 rows=1 width=32) (actual time=0.015..0.038 rows=24.00 loops=1)
    Recheck Cond: (attributes @> '{"limited_edition": true}'::jsonb)
    Heap Blocks: exact=24
    Buffers: shared hit=27
@@ -171,65 +233,9 @@ C. Поиск редкой характеристики через JSONB @>
          Index Searches: 1
          Buffers: shared hit=3
  Planning:
-   Buffers: shared hit=7
- Planning Time: 0.042 ms
- Execution Time: 0.032 ms
-(12 rows)
-
-3. Измерение после индексов
-A. Фильтр по категории и цене с сортировкой
-                                                                  QUERY PLAN
------------------------------------------------------------------------------------------------------------------------------------------------
- Sort  (cost=63.57..63.61 rows=16 width=38) (actual time=0.021..0.022 rows=19.00 loops=1)
-   Sort Key: price DESC, id
-   Sort Method: quicksort  Memory: 26kB
-   Buffers: shared hit=21
-   ->  Bitmap Heap Scan on products  (cost=4.49..63.25 rows=16 width=38) (actual time=0.009..0.015 rows=19.00 loops=1)
-         Recheck Cond: ((category_id = 6) AND (price >= '1000'::numeric) AND (price <= '1200'::numeric))
-         Heap Blocks: exact=19
-         Buffers: shared hit=21
-         ->  Bitmap Index Scan on products_category_price_idx  (cost=0.00..4.49 rows=16 width=0) (actual time=0.005..0.005 rows=19.00 loops=1)
-               Index Cond: ((category_id = 6) AND (price >= '1000'::numeric) AND (price <= '1200'::numeric))
-               Index Searches: 1
-               Buffers: shared hit=2
- Planning Time: 0.041 ms
- Execution Time: 0.028 ms
-(14 rows)
-
-B. История заказов покупателя за период
-                                                                                        QUERY PLAN
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Sort  (cost=41.73..41.76 rows=11 width=21) (actual time=0.013..0.013 rows=11.00 loops=1)
-   Sort Key: created_at DESC
-   Sort Method: quicksort  Memory: 25kB
-   Buffers: shared hit=13
-   ->  Bitmap Heap Scan on orders  (cost=4.43..41.54 rows=11 width=21) (actual time=0.007..0.010 rows=11.00 loops=1)
-         Recheck Cond: ((buyer_id = 37) AND (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
-         Heap Blocks: exact=11
-         Buffers: shared hit=13
-         ->  Bitmap Index Scan on orders_buyer_date_idx  (cost=0.00..4.42 rows=11 width=0) (actual time=0.004..0.004 rows=11.00 loops=1)
-               Index Cond: ((buyer_id = 37) AND (created_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
-               Index Searches: 1
-               Buffers: shared hit=2
- Planning Time: 0.027 ms
- Execution Time: 0.019 ms
-(14 rows)
-
-C. Поиск редкой характеристики через JSONB @>
-                                                             QUERY PLAN
-------------------------------------------------------------------------------------------------------------------------------------
- Bitmap Heap Scan on products  (cost=8.55..12.56 rows=1 width=32) (actual time=0.008..0.018 rows=24.00 loops=1)
-   Recheck Cond: (attributes @> '{"limited_edition": true}'::jsonb)
-   Heap Blocks: exact=24
-   Buffers: shared hit=27
-   ->  Bitmap Index Scan on products_attributes_idx  (cost=0.00..8.55 rows=1 width=0) (actual time=0.004..0.004 rows=24.00 loops=1)
-         Index Cond: (attributes @> '{"limited_edition": true}'::jsonb)
-         Index Searches: 1
-         Buffers: shared hit=3
- Planning:
    Buffers: shared hit=1
- Planning Time: 0.027 ms
- Execution Time: 0.023 ms
+ Planning Time: 0.058 ms
+ Execution Time: 0.046 ms
 (12 rows)
 
 4. Массовая вставка: 30000 одинаковых строк в каждую временную таблицу
@@ -241,25 +247,25 @@ CREATE INDEX
 5. Вставка без индексов
                                                           QUERY PLAN
 ------------------------------------------------------------------------------------------------------------------------------
- Insert on insert_plain  (cost=0.00..817.92 rows=0 width=0) (actual time=7.267..7.268 rows=0.00 loops=1)
+ Insert on insert_plain  (cost=0.00..817.92 rows=0 width=0) (actual time=10.785..10.786 rows=0.00 loops=1)
    Buffers: local hit=31062 dirtied=342 written=344
-   ->  Seq Scan on benchmark_source  (cost=0.00..817.92 rows=43392 width=44) (actual time=0.005..1.664 rows=30000.00 loops=1)
+   ->  Seq Scan on benchmark_source  (cost=0.00..817.92 rows=43392 width=44) (actual time=0.010..1.775 rows=30000.00 loops=1)
          Buffers: local hit=384
  Planning:
    Buffers: shared hit=12
- Planning Time: 0.044 ms
- Execution Time: 7.275 ms
+ Planning Time: 0.400 ms
+ Execution Time: 10.796 ms
 (8 rows)
 
 6. Вставка с B-tree и GIN
                                                           QUERY PLAN
 ------------------------------------------------------------------------------------------------------------------------------
- Insert on insert_indexed  (cost=0.00..817.92 rows=0 width=0) (actual time=43.691..43.691 rows=0.00 loops=1)
+ Insert on insert_indexed  (cost=0.00..817.92 rows=0 width=0) (actual time=82.704..82.704 rows=0.00 loops=1)
    Buffers: shared hit=30, local hit=150910 read=202 dirtied=664 written=1117
-   ->  Seq Scan on benchmark_source  (cost=0.00..817.92 rows=43392 width=44) (actual time=0.003..2.590 rows=30000.00 loops=1)
+   ->  Seq Scan on benchmark_source  (cost=0.00..817.92 rows=43392 width=44) (actual time=0.007..3.940 rows=30000.00 loops=1)
          Buffers: local hit=183 read=201 written=201
- Planning Time: 0.019 ms
- Execution Time: 43.700 ms
+ Planning Time: 0.038 ms
+ Execution Time: 82.719 ms
 (6 rows)
 
  no_indexes | with_indexes

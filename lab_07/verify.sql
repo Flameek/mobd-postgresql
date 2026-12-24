@@ -14,10 +14,14 @@ BEGIN
                WHERE i.product_id IS NULL OR i.quantity < 0)
        OR EXISTS (SELECT 1 FROM orders o WHERE NOT EXISTS (
            SELECT 1 FROM order_items oi WHERE oi.order_id = o.id))
-       OR EXISTS (SELECT 1 FROM orders o LEFT JOIN payments p ON p.order_id = o.id
-                  WHERE (o.status = 'paid') <> (p.order_id IS NOT NULL))
-       OR (SELECT sum(amount) FROM payments) IS DISTINCT FROM
-          (SELECT sum(revenue) FROM paid_sales)
+       OR EXISTS (
+           SELECT 1
+           FROM orders o LEFT JOIN payments p ON p.order_id = o.id
+           LEFT JOIN (SELECT order_id, sum(revenue) AS total FROM paid_sales GROUP BY order_id) s
+               ON s.order_id = o.id
+           WHERE (o.status = 'paid') <> (p.order_id IS NOT NULL)
+              OR p.amount IS DISTINCT FROM s.total
+       )
     THEN RAISE EXCEPTION 'Нарушена согласованность заказов, платежей или остатков'; END IF;
 
     BEGIN

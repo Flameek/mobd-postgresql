@@ -1,0 +1,86 @@
+BEGIN
+SET
+SET
+INSERT 0 1
+CREATE VIEW
+CREATE VIEW
+DO
+ buyer_count | without_paid_orders | paid_orders
+-------------+---------------------+-------------
+        1501 |                   1 |        4287
+(1 row)
+
+Исходный вариант после проверки эквивалентности
+                                                                                                   QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=28382.23..28382.25 rows=8 width=16) (actual time=9.042..9.044 rows=8.00 loops=1)
+   Buffers: shared hit=8516
+   ->  Sort  (cost=28382.23..28385.98 rows=1500 width=16) (actual time=9.041..9.042 rows=8.00 loops=1)
+         Sort Key: ((SubPlan 1)) DESC, b.id
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=8516
+         ->  Seq Scan on buyers b  (cost=0.00..28352.23 rows=1500 width=16) (actual time=0.024..8.871 rows=1501.00 loops=1)
+               Buffers: shared hit=8516
+               SubPlan 1
+                 ->  Aggregate  (cost=18.87..18.88 rows=1 width=8) (actual time=0.006..0.006 rows=1.00 loops=1501)
+                       Buffers: shared hit=8500
+                       ->  Bitmap Heap Scan on orders o  (cost=4.34..18.86 rows=3 width=0) (actual time=0.002..0.003 rows=2.86 loops=1501)
+                             Recheck Cond: ((buyer_id = b.id) AND (created_at >= '2026-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
+                             Filter: (status = 'paid'::text)
+                             Rows Removed by Filter: 1
+                             Heap Blocks: exact=5498
+                             Buffers: shared hit=8500
+                             ->  Bitmap Index Scan on orders_buyer_date_idx  (cost=0.00..4.33 rows=4 width=0) (actual time=0.001..0.001 rows=3.66 loops=1501)
+                                   Index Cond: ((buyer_id = b.id) AND (created_at >= '2026-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone))
+                                   Index Searches: 1501
+                                   Buffers: shared hit=3002
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.127 ms
+ Execution Time: 9.074 ms
+(25 rows)
+
+Группировка за один проход после проверки эквивалентности
+                                                                                                      QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=652.65..652.67 rows=8 width=16) (actual time=2.447..2.449 rows=8.00 loops=1)
+   Buffers: shared hit=255
+   ->  Sort  (cost=652.65..656.40 rows=1500 width=16) (actual time=2.446..2.448 rows=8.00 loops=1)
+         Sort Key: (COALESCE(m.paid_orders, '0'::bigint)) DESC, b.id
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=255
+         ->  Hash Left Join  (cost=587.70..622.65 rows=1500 width=16) (actual time=2.089..2.344 rows=1501.00 loops=1)
+               Hash Cond: (b.id = m.buyer_id)
+               Buffers: shared hit=255
+               ->  Seq Scan on buyers b  (cost=0.00..31.00 rows=1500 width=8) (actual time=0.014..0.065 rows=1501.00 loops=1)
+                     Buffers: shared hit=16
+               ->  Hash  (cost=569.60..569.60 rows=1448 width=16) (actual time=2.064..2.065 rows=1500.00 loops=1)
+                     Buckets: 2048  Batches: 1  Memory Usage: 87kB
+                     Buffers: shared hit=239
+                     ->  Subquery Scan on m  (cost=540.64..569.60 rows=1448 width=16) (actual time=1.705..1.926 rows=1500.00 loops=1)
+                           Buffers: shared hit=239
+                           ->  HashAggregate  (cost=540.64..555.12 rows=1448 width=16) (actual time=1.704..1.826 rows=1500.00 loops=1)
+                                 Group Key: o.buyer_id
+                                 Batches: 1  Memory Usage: 121kB
+                                 Buffers: shared hit=239
+                                 ->  Seq Scan on orders o  (cost=0.00..519.00 rows=4328 width=8) (actual time=0.081..1.127 rows=4287.00 loops=1)
+                                       Filter: ((created_at >= '2026-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-04-01 00:00:00+00'::timestamp with time zone) AND (status = 'paid'::text))
+                                       Rows Removed by Filter: 11713
+                                       Buffers: shared hit=239
+ Planning Time: 0.196 ms
+ Execution Time: 2.530 ms
+(26 rows)
+
+ id  | paid_orders
+-----+-------------
+  30 |           7
+  90 |           7
+ 270 |           7
+ 360 |           7
+ 510 |           7
+ 660 |           7
+ 810 |           7
+ 900 |           7
+(8 rows)
+
+ROLLBACK

@@ -1,26 +1,6 @@
 BEGIN
-psql:lab_01/schema.sql:3: NOTICE:  drop cascades to 20 other objects
-DETAIL:  drop cascades to table marketplace.buyers
-drop cascades to table marketplace.sellers
-drop cascades to table marketplace.categories
-drop cascades to table marketplace.products
-drop cascades to table marketplace.inventory
-drop cascades to table marketplace.orders
-drop cascades to table marketplace.order_items
-drop cascades to table marketplace.payments
-drop cascades to table marketplace.shipments
-drop cascades to table marketplace.reviews
-drop cascades to function marketplace.check_order_has_items()
-drop cascades to view marketplace.category_catalog
-drop cascades to view marketplace.paid_sales
-drop cascades to view marketplace.seller_revenue
-drop cascades to table marketplace.price_audit
-drop cascades to function marketplace.audit_product_price()
-drop cascades to function marketplace.update_product_rating()
-drop cascades to function marketplace.reset_product_ratings()
-drop cascades to function marketplace.place_order(bigint,bigint[],integer[])
-drop cascades to function marketplace.seller_period_revenue(bigint,timestamp with time zone,timestamp with time zone)
 DROP SCHEMA
+psql:lab_01/schema.sql:3: NOTICE:  schema "marketplace" does not exist, skipping
 CREATE SCHEMA
 SET
 CREATE TABLE

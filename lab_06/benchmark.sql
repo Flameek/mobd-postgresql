@@ -5,6 +5,12 @@ SELECT id, title, attributes -> 'storage_gb' AS storage_json,
 FROM products WHERE attributes @> '{"nfc": true}'
 ORDER BY id LIMIT 6;
 
+\echo 1b. Наличие ключа и его булево значение — разные условия
+SELECT count(*) FILTER (WHERE attributes ? 'nfc') AS key_present,
+       count(*) FILTER (WHERE attributes @> '{"nfc": true}') AS value_true,
+       count(*) FILTER (WHERE attributes @> '{"nfc": false}') AS value_false
+FROM products;
+
 DROP INDEX IF EXISTS products_category_price_idx, orders_buyer_date_idx, products_attributes_idx;
 ANALYZE products;
 ANALYZE orders;
